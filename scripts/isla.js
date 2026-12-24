@@ -108,6 +108,27 @@
     pieza.el.style.opacity = quieto ? 1 : Math.min(1, fase / .06, (1 - fase) / .07);
   }
 
+  // ---- Más decoración navideña ----
+  const COLORES = ["#ff5d6c", "#ffd34d", "#5ee08a", "#6cc4ff"];
+  const foco = (x, y, i, r = 2.6) => `<circle class="halo" cx="${x}" cy="${y}" r="${r * 2.4}" fill="${COLORES[i % 4]}" opacity=".35" style="animation-delay:${-i * .27}s"/><circle cx="${x}" cy="${y}" r="${r}" fill="${COLORES[i % 4]}"/>`;
+  const pinoDeco = (s) => `<g transform="scale(${s})">${pino(1)}<g transform="translate(0 -12)">${[[-20, -2], [-8, 3], [6, 4], [20, 0], [-14, -20], [0, -17], [14, -22], [-6, -38], [8, -40], [0, -54]].map(([x, y], i) => foco(x, y, i)).join("")}
+    <path d="M-24 -8 Q0 6 26 -12 M-14 -30 Q2 -20 16 -34" fill="none" stroke="#e8c474" stroke-width="2"/><path d="M0 -92 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1Z" fill="#ffd34d"/></g></g>`;
+  const fogata = () => `<circle class="halo" cy="-12" r="44" fill="url(#calido)"/>${sombra(30, 2)}
+    <path d="M-18 2 L14 -8 M18 2 L-14 -8" stroke="#6b4226" stroke-width="7" stroke-linecap="round"/>
+    <g class="llama"><path d="M0 -40 C10 -28 18 -18 12 -8 C8 -1 -8 -1 -12 -8 C-18 -18 -6 -22 0 -40Z" fill="#ff8a2a"/><path d="M1 -26 C7 -18 9 -12 5 -7 C2 -3 -4 -3 -6 -7 C-9 -13 -2 -16 1 -26Z" fill="#ffe27a"/></g>
+    ${[-22, -10, 2, 14, 24].map((x) => `<ellipse cx="${x}" cy="4" rx="6" ry="4" fill="#8b98ad"/>`).join("")}`;
+  const reno = (lado) => `${sombra(26)}<g transform="scale(${lado} 1)"><path d="M-16 -4 v-16 M-7 -4 v-15 M9 -4 v-15 M17 -4 v-17" stroke="#6b4226" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cy="-24" rx="22" ry="13" fill="#a9713f"/><path d="M12 -30 L20 -46 L30 -42 L24 -24Z" fill="#a9713f"/><ellipse cx="26" cy="-47" rx="11" ry="9" fill="#b9804b"/>
+    <path d="M22 -55 q-6 -10 -2 -16 m-1 8 l-7 -4 M29 -55 q6 -10 3 -16 m0 8 l7 -4" fill="none" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="28" cy="-49" r="1.8" fill="#222"/><circle class="halo" cx="37" cy="-45" r="7" fill="#ff5d6c" opacity=".5"/><circle cx="37" cy="-45" r="3.6" fill="#e3303f"/>
+    <path d="M13 -32 q6 8 14 4" fill="none" stroke="#b3263c" stroke-width="4"/><circle cx="19" cy="-25" r="3" fill="#ffd34d"/></g>`;
+  const estanque = () => `<ellipse rx="44" ry="15" fill="#9fd4f4" stroke="#fff" stroke-width="4"/><path d="M-26 -3 q14 -6 30 -2 M-6 6 q14 4 28 -3" fill="none" stroke="#e6f7ff" stroke-width="2" stroke-linecap="round"/>`;
+  const arco = () => `${sombra(36)}${[-1, 1].map((l) => `<path d="M${l * 32} 0 V-46 C${l * 32} -72 ${l * 4} -70 ${l * 4} -54" fill="none" stroke="#fff3da" stroke-width="8" stroke-linecap="round"/><path d="M${l * 32} 0 V-46 C${l * 32} -72 ${l * 4} -70 ${l * 4} -54" fill="none" stroke="#c1303f" stroke-width="8" stroke-dasharray="7 8"/>`).join("")}
+    <circle cy="-60" r="9" fill="#2f7a55"/><path d="M-10 -58 l10 6 10 -6 -10 14Z" fill="#c1303f"/>`;
+  const medias = () => `${sombra(40)}<path d="M-38 0 V-48 M38 0 V-48" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/><path d="M-38 -46 Q0 -32 38 -46" fill="none" stroke="#e8c474" stroke-width="2"/>
+    ${[[-22, -41, "#c1303f"], [-2, -39, "#2f7a55"], [18, -41, "#375689"]].map(([x, y, c]) => `<path d="M${x} ${y} h10 v14 q8 2 8 8 q-4 6 -12 3 l-6 -5Z" fill="${c}"/><rect x="${x - 1}" y="${y - 2}" width="12" height="5" rx="2" fill="#f6ecd9"/>`).join("")}`;
+  const municion = () => `${sombra(16)}${[[-9, -5], [0, -5], [9, -5], [-4.5, -12], [4.5, -12], [0, -19]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#a9c2e0"/>`).join("")}`;
+
   // ---- Paseos: cada uno recorre su trozo de isla y se saluda al cruzarse ----
   function pasear(p) {
     const t = quieto ? 0 : performance.now(), { centro, amp = 0, periodo = 9000, fase = 0, vuelta } = p.paseo;
@@ -131,6 +152,14 @@
 
   // ---- Reparto en el anillo: ángulo en grados (0 = al frente), radio 0–1.1 ----
   const reparto = () => [
+    { id: "fogata", a: 4, r: .99, dibujo: fogata() }, { id: "estanque", a: 262, r: .7, encima: -.6, dibujo: estanque() },
+    { id: "reno1", a: 36, r: .66, dibujo: reno(1) }, { id: "reno2", a: 316, r: .9, dibujo: reno(-1) },
+    { id: "arco", a: 182, r: .98, dibujo: arco() }, { id: "medias", a: 122, r: .7, dibujo: medias() },
+    { id: "deco1", a: 62, r: .76, dibujo: pinoDeco(.72) }, { id: "deco2", a: 282, r: .7, dibujo: pinoDeco(.8) },
+    { id: "deco3", a: 206, r: .94, dibujo: pinoDeco(.62) }, { id: "deco4", a: 156, r: .96, dibujo: pinoDeco(.55) },
+    { id: "municion1", a: 338, r: .86, dibujo: municion() }, { id: "municion2", a: 96, r: .94, dibujo: municion() },
+    { id: "paquetes3", a: 16, r: .66, dibujo: paquetes() }, { id: "iglu2", a: 100, r: .66, dibujo: iglu() },
+    { id: "baston3", a: 166, r: .5, dibujo: baston(.9) }, { id: "baston4", a: 250, r: .96, dibujo: baston(.8) },
     { id: "montana", a: 0, r: 0, fijo: 1, dibujo: montana() },
     { id: "arbol", a: 0, r: 0, escala: .82, encima: .002, dibujo: arbol() },
     { id: "loma1", a: 138, r: .72, dibujo: loma(92, 46) }, { id: "loma2", a: 214, r: .84, dibujo: loma(70, 30) },
@@ -182,6 +211,8 @@
       <path id="grietas" fill="none" stroke="#a9c4e2" stroke-width="5" stroke-linecap="round" opacity=".55"/>
       <path id="cima" fill="url(#nieve)" stroke="#fff" stroke-width="2.5"/>
       <path id="huellas" fill="none" stroke="#a9c4e2" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+      <path id="cable" fill="none" stroke="#1b4d38" stroke-width="2.5"/>
+      <g id="luces">${Array.from({ length: 36 }, (_, i) => `<g>${foco(0, 0, i, 3.4)}</g>`).join("")}</g>
       <g id="anillo">${piezas.map((p) => `<g id="a-${p.id}">${p.dibujo}</g>`).join("")}</g>
       <g id="a-cartel">${cartel()}</g>
       <g id="nube" opacity="0"><g fill="#fff">${[[-20, -4, 8], [-9, -10, 10], [6, -9, 9], [19, -3, 7], [-28, 0, 5], [28, -1, 5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g></g>
@@ -221,6 +252,27 @@
       const [x, y] = punto(b + giroAct, 1.04, inc);
       return `M${xy([x, y + 12])}l${(Math.sin(b * 5) * 7).toFixed(1)} 20 l-3 16`;
     }).join(""));
+    // guirnalda de luces colgada del borde
+    const bombillas = [...$("#luces").children];
+    const colgar = (i) => {
+      const ang = (i / bombillas.length) * Math.PI * 2 + giroAct;
+      const r = 1.06 + .045 * Math.sin(3 * (ang - giroAct)) + .03 * Math.sin(7 * (ang - giroAct) + 1);
+      const [x, y] = punto(ang, r, inc);
+      return [x, y + 10 + (i % 2) * 6, Math.cos(ang) > -.05];
+    };
+    let cable = "", pluma = "M";
+    bombillas.forEach((b, i) => {
+      const [x, y, alFrente] = colgar(i);
+      b.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      b.style.display = alFrente ? "" : "none";
+    });
+    for (let i = 0; i <= bombillas.length; i++) {
+      const [x, y, alFrente] = colgar(i % bombillas.length);
+      if (!alFrente) { pluma = "M"; continue; }
+      cable += `${pluma}${xy([x, y - 3])}`;
+      pluma = "L";
+    }
+    $("#cable").setAttribute("d", cable);
     $("#a-cartel").setAttribute("transform", `translate(${(CX + Math.sin(giroAct) * 22).toFixed(1)} ${(CY + radioY(inc) * 1.1 + 42).toFixed(1)})`);
 
     moldearMontana(giroAct, inc);

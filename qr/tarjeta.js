@@ -3,8 +3,6 @@
 (() => {
   const ANCHO = 220, ALTO = 270, ESCALA = 6;
   const lienzo = document.querySelector("#tarjeta"), ctx = lienzo.getContext("2d");
-  const campo = document.querySelector("#url"), aviso = document.querySelector("#aviso");
-  const botones = [document.querySelector("#descargar"), document.querySelector("#imprimir")];
   const quieta = matchMedia("(prefers-reduced-motion: reduce)").matches;
   lienzo.width = ANCHO * ESCALA;
   lienzo.height = ALTO * ESCALA;
@@ -174,32 +172,8 @@
     [[32, 228], [184, 228]].forEach(([x, y]) => { bola(x, y); bola(x + 4, y); bola(x + 2, y - 3); });
   }
 
-  function actualizar() {
-    const url = campo.value.trim();
-    let problema = "";
-    matriz = null;
-    try {
-      const destino = new URL(url);
-      if (!/^https?:$/.test(destino.protocol)) problema = "La dirección debe empezar con https://";
-      else {
-        matriz = codigoQR(destino.href);
-        if (/^(localhost|127\.|192\.168\.|10\.)/.test(destino.hostname)) problema = "Esta dirección es local: publica el sitio y pon aquí su enlace.";
-      }
-    } catch (error) {
-      problema = url ? error.message.startsWith("La ") ? error.message : "Dirección no válida" : "Escribe la dirección del sitio publicado.";
-    }
-    aviso.textContent = problema;
-    botones.forEach((b) => (b.disabled = !matriz));
-    pintar(performance.now());
-  }
-
-  campo.value = window.URL_DESTINO || (location.protocol.startsWith("http") ? new URL("../", location.href).href : "");
-  campo.addEventListener("input", actualizar);
-  botones[0].addEventListener("click", () => {
-    pintar(700); // misma pose siempre en la imagen descargada
-    Object.assign(document.createElement("a"), { download: "feliz-navidad-qr.png", href: lienzo.toDataURL("image/png") }).click();
-  });
-  botones[1].addEventListener("click", () => print());
-  actualizar();
-  if (!quieta) (function animar(ms) { pintar(ms || 0); requestAnimationFrame(animar); })();
+  // La dirección sale de config.js; si está vacía, es la del sitio publicado
+  matriz = codigoQR(window.URL_DESTINO || new URL("../", location.href).href);
+  pintar(700);
+  if (!quieta) (function animar(ms) { pintar(ms || 700); requestAnimationFrame(animar); })();
 })();

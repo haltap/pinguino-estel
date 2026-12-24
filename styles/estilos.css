@@ -7,7 +7,7 @@ body { background: linear-gradient(#071028, #14224a 55%, #2b4475); -webkit-user-
 .cielo { overflow: hidden; }
 .cielo::before { content: ""; position: absolute; inset: 0 0 35%; background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, #cfe2ff, transparent), radial-gradient(1.5px 1.5px at 150px 60px, #fff6, transparent); background-size: 180px 170px; opacity: .7; }
 .aurora { position: absolute; left: -20%; right: -20%; top: 8%; height: 34%; background: linear-gradient(100deg, transparent 15%, #3fd6a855, #5a7bff44 55%, transparent 85%); filter: blur(38px); transform: rotate(-6deg); animation: aurora 12s ease-in-out infinite alternate; }
-.luna { position: absolute; right: 9%; top: 7%; width: 52px; height: 52px; border-radius: 50%; background: #f7ecc8; box-shadow: 0 0 40px 14px #f3e2b055; }
+.luna { position: absolute; right: 22%; top: 9%; width: 52px; height: 52px; border-radius: 50%; background: #f7ecc8; box-shadow: 0 0 40px 14px #f3e2b055; }
 
 #paisaje { position: relative; z-index: 1; height: 100vh; height: 100dvh; touch-action: none; cursor: grab; }
 #paisaje:active { cursor: grabbing; }
@@ -24,5 +24,24 @@ body { background: linear-gradient(#071028, #14224a 55%, #2b4475); -webkit-user-
 @keyframes salto { 30% { transform: translateY(-18px) scale(.95, 1.08); } 60% { transform: scale(1.08, .92); } }
 @keyframes aurora { to { transform: rotate(4deg) translateX(6%); opacity: .6; } }
 @keyframes niebla { to { transform: translateX(24px); } }
+
+/* Adornos del cielo */
+.colgantes { position: fixed; z-index: 2; top: 0; width: min(31vw, 250px); height: auto; pointer-events: none; }
+.colgantes.izq { left: 0; }
+.colgantes.der { right: 0; }
+.colgante { transform-box: fill-box; transform-origin: 50% 0; animation: mecer 3.6s ease-in-out infinite alternate; }
+.guirnalda { position: fixed; z-index: 2; top: 0; left: 0; right: 0; height: 18px; pointer-events: none;
+  background: radial-gradient(circle at 12px 11px, #ff5d6c 4px, transparent 5px) 0 0 / 96px 18px, radial-gradient(circle at 36px 13px, #ffd34d 4px, transparent 5px) 0 0 / 96px 18px,
+    radial-gradient(circle at 60px 11px, #5ee08a 4px, transparent 5px) 0 0 / 96px 18px, radial-gradient(circle at 84px 13px, #6cc4ff 4px, transparent 5px) 0 0 / 96px 18px,
+    linear-gradient(#0000 4px, #1b4d38 4px 7px, #0000 7px);
+  animation: titilar 1.6s ease-in-out infinite alternate; }
+.santa { position: absolute; left: 0; top: 19%; width: min(220px, 46vw); opacity: .85; animation: volar 17s linear infinite; }
+.fugaz { position: absolute; top: 14%; left: 70%; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, transparent); opacity: 0; animation: fugaz 7s ease-in infinite; }
+.llama { transform-box: fill-box; transform-origin: 50% 100%; animation: arder .5s ease-in-out infinite alternate; }
+
+@keyframes mecer { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes volar { 0% { transform: translate(-260px, 40px); } 70%, 100% { transform: translate(110vw, -50px); } }
+@keyframes fugaz { 0%, 80% { transform: translate(0, 0) rotate(-24deg); opacity: 0; } 84% { opacity: 1; } 100% { transform: translate(-260px, 116px) rotate(-24deg); opacity: 0; } }
+@keyframes arder { to { transform: scale(.88, 1.14); } }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

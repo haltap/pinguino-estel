@@ -32,10 +32,10 @@ Pages en el plan gratuito necesita que el repositorio sea público.
 
 ## Cambiar la dirección del código QR
 
-Abre `qr/` en el sitio ya publicado: la dirección se llena sola. Para fijar otra, edita `qr/config.js`:
+Edita `qr/config.js`:
 
 ```js
 window.URL_DESTINO = "https://tu-sitio.ejemplo/";
 ```
 
-Después pulsa **Descargar PNG** o **Imprimir**, y escanea la tarjeta con un teléfono antes de repartirla.
+La página `qr/` muestra solo la tarjeta. Para imprimirla usa `Ctrl + P`, y escanéala con un teléfono antes de repartirla.
