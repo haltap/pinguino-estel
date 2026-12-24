@@ -3,8 +3,14 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
-  const CX = 200, CY = 380, RX = 172;
-  const radioY = (inc) => RX * Math.sin(.497 + inc); // elevación de la cámara
+  // La isla es ancha: en computadora se estira mucho más porque sobra espacio a los lados
+  const ancha = matchMedia("(min-width: 900px) and (orientation: landscape)");
+  const CX = 200, CY = 380;
+  const RX = ancha.matches ? 285 : 192;            // radio horizontal
+  const FONDO = ancha.matches ? 118 : 120;         // radio hacia el fondo
+  const ESCALA = ancha.matches ? .86 : .8;         // tamaño de los adornos
+  const K = 172 / RX;                              // mantiene la montaña con su mismo ancho
+  const radioY = (inc) => FONDO * Math.sin(.62 + inc) / Math.sin(.62); // elevación de la cámara
 
   // Picos y valles alternados para la cordillera del fondo
   const sierra = (cima, valle, paso, semilla) => Array.from({ length: Math.ceil(2200 / paso) + 1 }, (_, i) =>
@@ -66,10 +72,10 @@
     <path d="M-30 -13 H30 M-30 -6 H30" stroke="#6b4226" stroke-width="3"/>`;
 
   // ---- Montaña principal: al centro, con el árbol en la cima y dos pistas de trineo ----
-  const CIMA = { radio: .55, alto: 170, plano: .09 };
+  const CIMA = { radio: .55 * K, alto: 170, plano: .09 * K };
   const altura = (r) => CIMA.alto * Math.pow(1 - Math.min(1, Math.max(0, (r - CIMA.plano) / (CIMA.radio - CIMA.plano))), 1.35);
   const PISTAS = [{ de: .5, id: "trineo" }, { de: 3.65, id: "bajada" }];
-  const enPista = (i, t) => ({ a: PISTAS[i].de + t * 2.1, r: .12 + t * .6 });
+  const enPista = (i, t) => ({ a: PISTAS[i].de + t * 2.1, r: (.12 + t * .6) * K });
   const montana = () => `<path class="falda-cima" fill="url(#nieve)"/><path class="sombra-cima" fill="#8fadd4" opacity=".55"/>
     <path class="vetas" fill="none" stroke="#c4d8ee" stroke-width="4" stroke-linecap="round"/><path class="pistas" fill="none" stroke="#7596c4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
   function moldearMontana(giroAct, inc) {
@@ -172,7 +178,7 @@
     { id: "paquetes2", a: 52, r: .9, dibujo: paquetes() },
     { id: "pino7", a: 108, r: .86, dibujo: pino(.6) }, { id: "pino8", a: 234, r: .86, dibujo: pino(.55) },
     { id: "farola2", a: 288, r: .86, dibujo: farola() },
-    { id: "ayuda", a: 52, r: .17, encima: .2, dibujo: actor("ayuda", "saluda", 40) },
+    { id: "ayuda", a: 52, r: .17 * K, encima: .2, dibujo: actor("ayuda", "saluda", 40) },
     { id: "trineo", pista: 0, a: 0, r: .12, dibujo: actor("trineo", "trineo", 50) },
     { id: "bajada", pista: 1, a: 0, r: .12, dibujo: actor("bajada", "trineo", 50) },
     { id: "bola", paseo: { centro: 318, amp: 38, periodo: 8000 }, a: 320, r: .8, dibujo: actor("bola", "patina", 56) },
@@ -188,8 +194,8 @@
   // ---- Montaje ----
   const piezas = reparto();
   let orden = "";
-  const ancha = matchMedia("(min-width: 900px) and (orientation: landscape)");
-  const encuadre = () => $("#paisaje svg").setAttribute("viewBox", ancha.matches ? "0 90 400 500" : "0 40 400 560");
+  const MARCO = ancha.matches ? { x: -150, y: 74, w: 700, h: 512 } : { x: -20, y: 40, w: 440, h: 565 };
+  const encuadre = () => $("#paisaje svg").setAttribute("viewBox", `${MARCO.x} ${MARCO.y} ${MARCO.w} ${MARCO.h}`);
 
   function montar() {
     $("#paisaje").innerHTML = `<svg preserveAspectRatio="xMidYMid meet" role="img" aria-label="¡Feliz Navidad!">
@@ -206,13 +212,13 @@
         ${Bosque(-900, 1300, 366, "#213a5e", 23)}
       </g>
       <g class="niebla-isla" filter="url(#bruma)" fill="#c9dcf5"><ellipse cx="80" cy="340" rx="130" ry="22" opacity=".34"/><ellipse cx="330" cy="352" rx="140" ry="26" opacity=".3"/></g>
-      <ellipse cx="200" cy="520" rx="200" ry="56" fill="#061634" opacity=".55" filter="url(#lejos)"/>
+      <ellipse cx="200" cy="${CY + FONDO + 45}" rx="${RX * 1.16}" ry="${FONDO * .62}" fill="#061634" opacity=".55" filter="url(#lejos)"/>
       <path id="falda" fill="url(#ladera)"/>
       <path id="grietas" fill="none" stroke="#a9c4e2" stroke-width="5" stroke-linecap="round" opacity=".55"/>
       <path id="cima" fill="url(#nieve)" stroke="#fff" stroke-width="2.5"/>
       <path id="huellas" fill="none" stroke="#a9c4e2" stroke-width="7" stroke-linecap="round" opacity=".5"/>
       <path id="cable" fill="none" stroke="#1b4d38" stroke-width="2.5"/>
-      <g id="luces">${Array.from({ length: 36 }, (_, i) => `<g>${foco(0, 0, i, 3.4)}</g>`).join("")}</g>
+      <g id="luces">${Array.from({ length: ancha.matches ? 52 : 40 }, (_, i) => `<g>${foco(0, 0, i, 3.4)}</g>`).join("")}</g>
       <g id="anillo">${piezas.map((p) => `<g id="a-${p.id}">${p.dibujo}</g>`).join("")}</g>
       <g id="a-cartel">${cartel()}</g>
       <g id="nube" opacity="0"><g fill="#fff">${[[-20, -4, 8], [-9, -10, 10], [6, -9, 9], [19, -3, 7], [-28, 0, 5], [28, -1, 5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g></g>
@@ -225,7 +231,7 @@
     </svg>`;
     for (const p of piezas) p.el = $(`#a-${p.id}`);
     $$("#paisaje .jugueton").forEach((g) => g.addEventListener("click", () => saltar(g)));
-    ancha.onchange = encuadre;
+    ancha.onchange = () => location.reload(); // al cambiar de forma la pantalla se vuelve a armar
     encuadre();
     proyectar(0);
   }
@@ -282,7 +288,7 @@
       const ang = (p.a * Math.PI) / 180 + giroAct;
       const [x, y] = punto(ang, p.r, inc);
       const z = Math.cos(ang) * p.r; // +1 cerca, -1 lejos
-      const s = p.fijo ? 1 : (.9 + .18 * z) * (p.escala || 1);
+      const s = p.fijo ? 1 : (.9 + .18 * z) * (p.escala || 1) * ESCALA;
       const sube = p.fijo ? 0 : altura(p.r); // lo que está sobre la montaña se apoya en su ladera
       p.x = x; p.y = y - sube; p.z = z + (p.encima || 0); p.s = s;
       p.el.setAttribute("transform", `translate(${x.toFixed(1)} ${(y - sube + (p.dy || 0) * Math.max(0, Math.cos(ang))).toFixed(1)}) scale(${s.toFixed(3)})${p.pista !== undefined ? ` rotate(${(Math.sin(ang) * 16).toFixed(1)})` : p.rot ? ` rotate(${p.rot.toFixed(1)})` : ""}`);
@@ -310,7 +316,7 @@
   function seguirGlobo() {
     if (!hablante) return;
     const g = $("#charla"), medio = +g.dataset.medio;
-    const x = Math.min(398 - medio, Math.max(2 + medio, hablante.x)), y = hablante.y - 66 * hablante.s;
+    const x = Math.min(MARCO.x + MARCO.w - 2 - medio, Math.max(MARCO.x + 2 + medio, hablante.x)), y = hablante.y - 66 * hablante.s;
     g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
     g.querySelector(".pico").setAttribute("transform", `translate(${Math.max(12 - medio, Math.min(medio - 12, hablante.x - x)).toFixed(1)} 0)`);
   }
