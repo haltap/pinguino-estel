@@ -1,0 +1,27 @@
+// Conversaciones entre amigos: cada una alterna entre dos pingüinos. Agrega las que quieras.
+window.CHISTES = [
+  ["¿Qué hace un pez en Navidad?", "Nada… como siempre"],
+  ["Tengo frío", "Eres un pingüino", "Un pingüino friolento"],
+  ["¿Trajiste las galletas?", "Traje las migas", "¡Te las comiste!"],
+  ["¿Guerra de bolas?", "Solo si voy ganando"],
+  ["Me diste en la cara", "Apunté al pie", "Pues practica"],
+  ["¿Por qué no vuelas?", "Me dan miedo las alturas", "Ajá, claro"],
+  ["¿Qué pediste a Santa?", "Un calefactor", "¿En el Polo?"],
+  ["El muñeco no habla", "Es que está helado"],
+  ["¿Me prestas tu bufanda?", "La última no volvió", "Fue un accidente"],
+  ["Yo puse la estrella", "Con mi escalera", "Detalles"],
+  ["¿Sabes patinar?", "Sé caerme con estilo"],
+  ["¿Quién roncó anoche?", "El iglú hace eco", "Fuiste tú"],
+  ["Hice sopa", "¿De qué?", "De nieve", "Otra vez…"],
+  ["Cuéntame un chiste", "Tu forma de correr", "Qué gracioso"],
+  ["¿Jugamos a las escondidas?", "Todos somos iguales", "Por eso es divertido"],
+  ["Mi regalo es enorme", "Es una caja vacía", "Una caja enorme"],
+  ["¿Vamos en trineo?", "Tú frenas", "¿Tiene freno?"],
+  ["Eres mi mejor amigo", "¿Qué quieres?", "Tu chocolate"],
+  ["¿Qué hora es?", "Hora de merendar", "Siempre dices eso"],
+  ["¡Selfie de equipo!", "Salgo movido", "Sales igual que siempre"],
+  ["No te rías, me caí", "No me río", "Jajajaja"],
+  ["El año que viene, dieta", "¿Desde cuándo?", "Desde el otro año"],
+  ["¿Quién lava los platos?", "¡Yo no!", "¡Yo tampoco!"],
+  ["Feliz Navidad, compa", "Feliz Navidad, compa"]
+];

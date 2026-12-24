@@ -1,7 +1,7 @@
-// Tarjeta en pixel art: marco navideño con pingüinos, iglús y pelea de bolas de nieve alrededor del QR.
-// Se dibuja en un lienzo pequeño (220 x 290) y se amplía sin suavizado.
+// Tarjeta en pixel art, sin texto: pingüinos, iglús, pinos decorados, bastones, fogata y pelea de bolas de nieve.
+// Se dibuja en un lienzo pequeño (220 x 270) y se amplía sin suavizado.
 (() => {
-  const ANCHO = 220, ALTO = 290, ESCALA = 6;
+  const ANCHO = 220, ALTO = 270, ESCALA = 6;
   const lienzo = document.querySelector("#tarjeta"), ctx = lienzo.getContext("2d");
   const campo = document.querySelector("#url"), aviso = document.querySelector("#aviso");
   const botones = [document.querySelector("#descargar"), document.querySelector("#imprimir")];
@@ -9,7 +9,7 @@
   lienzo.width = ANCHO * ESCALA;
   lienzo.height = ALTO * ESCALA;
 
-  const PALETA = { k: "#16203a", a: "#3f5580", w: "#ffffff", h: "#cfe0f5", s: "#8fadd4", r: "#c1303f", R: "#7d1f30", g: "#2f7a55", G: "#1b4d38", y: "#f7c531", o: "#d98a1f", p: "#ff9db0", m: "#6b4226" };
+  const PALETA = { b: "#5aa9e6", k: "#16203a", a: "#3f5580", w: "#ffffff", h: "#cfe0f5", s: "#8fadd4", r: "#c1303f", R: "#7d1f30", g: "#2f7a55", G: "#1b4d38", y: "#f7c531", o: "#d98a1f", p: "#ff9db0", m: "#6b4226" };
   const rect = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
   // Pinta un dibujo definido como filas de letras de la paleta ("." = transparente)
   const sprite = (filas, x, y, espejo = false, cambios = {}) => filas.forEach((fila, j) => [...fila].forEach((c, i) => {
@@ -52,30 +52,36 @@
     "whhhhhhshhhhakkkkkkkkahhhshhhhhw",
     "whhhhhhshhhhakkkkkkkkahhhshhhhhw"];
 
+  // Pino decorado con estrella, esferas y guirnalda
   const PINO = [
-    "......yy......", "......yy......", ".....gwwg.....", "....gggggg....", "...ggrggggg...", "..GGGGGGGGGG..",
-    "....ggggyg....", "...gggggggg...", "..gygggggrgg..", ".GGGGGGGGGGGG.", "...ggggggg....", "..ggrgggggyg..",
-    ".gggggyggggg..", "GGGGGGGGGGGGGG", "......mm......", "......mm......"];
+    ".........y.........", "........yyy........", ".......yyyyy.......", "........yyy........", "........gwg........",
+    ".......ggggg.......", "......gyrgggg......", ".....ggggyggbg.....", "....wwGGGGGGGww....", "......ggggggg......",
+    ".....gggggryyg.....", "....ggbggyyggrg....", "...gggyyyggggggg...", "..wwGGGGGGGGGGGww..", "....gggggggbggg....",
+    "...gggrggggyyggg...", "..ggggggbyyggggrg..", ".ggyyyyyygggggbggg.", "wwGGGGGGGGGGGGGGGww", "........mmm........", "........mmm........"];
 
-  // ---- Letras de 5 x 7 para el letrero ----
-  const LETRAS = {
-    "¡": "..#..|.....|..#..|..#..|..#..|..#..|..#..", F: "#####|#....|#....|####.|#....|#....|#....",
-    e: ".....|.....|.###.|#...#|#####|#....|.###.", l: ".##..|..#..|..#..|..#..|..#..|..#..|.###.",
-    i: "..#..|.....|.##..|..#..|..#..|..#..|.###.", z: ".....|.....|#####|...#.|..#..|.#...|#####",
-    N: "#...#|##..#|##..#|#.#.#|#..##|#..##|#...#", a: ".....|.....|.###.|....#|.####|#...#|.####",
-    v: ".....|.....|#...#|#...#|#...#|.#.#.|..#..", d: "....#|....#|.####|#...#|#...#|#...#|.####",
-    "!": "..#..|..#..|..#..|..#..|..#..|.....|..#..", " ": ".....|.....|.....|.....|.....|.....|....." };
-  function letrero(texto, y, tam) {
-    const ancho = texto.length * 6 * tam - tam;
-    let x = Math.round((ANCHO - ancho) / 2);
-    for (const c of texto) {
-      LETRAS[c].split("|").forEach((fila, j) => [...fila].forEach((p, i) => {
-        if (p !== "#") return;
-        rect(x + i * tam + 1, y + j * tam + 1, tam, tam, "#3d0d18");
-        rect(x + i * tam, y + j * tam, tam, tam, j < 3 ? "#fff3da" : "#f7c531");
-      }));
-      x += 6 * tam;
-    }
+  const BASTON = [
+    "..rrww..", ".wwrrrr.", "rr....ww", "rw....rr", "......ww", "......rr", "......rr", "......ww", "......ww",
+    "......rr", "......rr", "......ww", "......ww", "......rr", "......rr", "......ww"];
+
+  // Fogata: dos cuadros de llama que se alternan
+  const LLAMAS = [
+    ["......r.......", ".....rr...r...", ".....rrr......", "..r..rorr.....", "....rroorr.r..", "...rroooorr...",
+     "..rrooyyoorr..", "..rooyyyyoor..", "..rooywwyoor..", "...rooyyoor..."],
+    [".......r......", "...r...rr.....", "......rrr.....", ".....rrorr.r..", "..r.rroorr....", "...rroooorr...",
+     "..rroyyooorr..", "..rooyyyyoor..", "..royywwyoor..", "...rooyyoor..."]];
+  const LENA = [".mm........mm.", "..mmmm..mmmm..", "....mmmmmm....", "..mmmm..mmmm..", "ssmm.ssss.mmss"];
+
+  function fogata(x, y, t) {
+    const cuadro = Math.floor(t / 180) % 2;
+    // resplandor sobre la nieve
+    ctx.globalAlpha = .25;
+    rect(x - 8, y + 9, 30, 8, "#f7c531");
+    rect(x - 4, y + 7, 22, 12, "#f7c531");
+    ctx.globalAlpha = 1;
+    sprite(LLAMAS[cuadro], x, y);
+    sprite(LENA, x, y + 10);
+    // chispas que suben
+    for (let k = 0; k < 4; k++) rect(x + 3 + k * 3, y - ((t / 90 + k * 7) % 22), 1, 1, k % 2 ? "#f7c531" : "#d98a1f");
   }
 
   const bola = (x, y) => { sprite([".ww.", "wwwh", "wwhs", ".hs."], x - 2, y - 2); };
@@ -91,62 +97,73 @@
     ctx.imageSmoothingEnabled = false;
 
     // Cielo en franjas, luna y nieve que cae
-    ["#0b1534", "#101d44", "#172955", "#213766", "#2c4777", "#385788"].forEach((c, i) => rect(0, i * 46, ANCHO, 46 + (i === 5 ? 20 : 0), c));
-    sprite(["..yyyy..", ".yyyyyy.", "yyyyy...", "yyyy....", "yyyy....", "yyyyy...", ".yyyyyy.", "..yyyy.."], 196, 8, false, { y: "h" });
+    ["#0b1534", "#101d44", "#172955", "#213766", "#2c4777", "#385788"].forEach((c, i) => rect(0, i * 42, ANCHO, 42 + (i === 5 ? 30 : 0), c));
+    sprite(["..yyyy..", ".yyyyyy.", "yyyyy...", "yyyy....", "yyyy....", "yyyyy...", ".yyyyyy.", "..yyyy.."], 204, 11, false, { y: "h" });
     copos.forEach(([x, y, v]) => rect((x + Math.sin(t / 900 + y) * 3 + ANCHO) % ANCHO, (y + (t / 1000) * v * 2) % ALTO, 1, 1, v > 6 ? "#ffffff" : "#cfe0f5"));
 
-    // Guirnalda de luces y letrero
+    // Guirnalda de luces
     for (let x = 4; x < ANCHO; x += 14) {
       rect(x - 7, 3, 14, 1, "#1b4d38");
       rect(x, 4, 3, 4, ["#c1303f", "#f7c531", "#2f7a55"][((x / 14) | 0) % 3]);
       if (((x / 14) | 0) % 3 === Math.floor(t / 400) % 3) rect(x + 1, 5, 1, 1, "#ffffff");
     }
-    rect(14, 20, 192, 34, "#7d1f30");
-    rect(16, 22, 188, 30, "#c1303f");
-    for (let x = 18; x < 202; x += 6) { rect(x, 24, 3, 1, "#fff3da"); rect(x, 49, 3, 1, "#fff3da"); }
-    letrero("¡Feliz Navidad!", 30, 2);
 
     // Suelo nevado
     for (let x = 0; x < ANCHO; x += 2) {
-      const y = 246 + Math.round(Math.sin(x / 17) * 3 + Math.sin(x / 7));
+      const y = 214 + Math.round(Math.sin(x / 17) * 3 + Math.sin(x / 7));
       rect(x, y, 2, ALTO - y, "#e6f0fc");
       rect(x, y, 2, 2, "#ffffff");
-      rect(x, y + 26 + Math.round(Math.sin(x / 11) * 2), 2, 30, "#cfe0f5");
+      rect(x, y + 36 + Math.round(Math.sin(x / 11) * 2), 2, 30, "#cfe0f5");
     }
 
-    // Iglús en la base y pinos a los lados
-    sprite(IGLU, 2, 244);
-    sprite(IGLU, 186, 244, true);
-    sprite(PINO, 3, 58);
-    sprite(PINO, 203, 58);
-
     // Marco del código: tablero blanco con borde y nieve encima (la zona de silencio queda limpia)
-    rect(31, 63, 158, 158, "#16203a");
-    rect(33, 65, 154, 154, "#2f7a55");
-    rect(36, 68, 148, 148, "#ffffff");
-    for (let x = 33; x < 185; x += 8) { rect(x, 60, 8, 4 + ((x / 8) % 3 | 0), "#ffffff"); rect(x + 2, 58, 4, 2, "#ffffff"); }
+    rect(31, 40, 158, 158, "#16203a");
+    rect(33, 42, 154, 154, "#2f7a55");
+    rect(36, 45, 148, 148, "#ffffff");
+    for (let x = 33; x < 185; x += 8) { rect(x, 37, 8, 4 + ((x / 8) % 3 | 0), "#ffffff"); rect(x + 2, 35, 4, 2, "#ffffff"); }
     if (matriz) {
       // módulos de tamaño entero, con 4 módulos libres alrededor como mínimo
       const n = matriz.length, px = Math.floor(148 / (n + 8)), inicio = Math.floor((148 - n * px) / 2);
-      matriz.forEach((fila, y) => fila.forEach((v, x) => v && rect(36 + inicio + x * px, 68 + inicio + y * px, px, px, "#0b1534")));
+      matriz.forEach((fila, y) => fila.forEach((v, x) => v && rect(36 + inicio + x * px, 45 + inicio + y * px, px, px, "#0b1534")));
     }
 
-    // ---- Pelea de bolas de nieve ----
     const ciclo = (t / 1600) % 1, otro = (ciclo + .5) % 1;
     const brinco = (f) => Math.round(Math.abs(Math.sin(t / 220 + f)) * 2);
-    // Laterales: uno lanza desde abajo y otro se agacha
-    sprite(PINGU[ciclo < .25 ? "quieto" : "lanza"], 10, 196);
-    sprite(PINGU[otro < .25 ? "quieto" : "lanza"], 194, 196, true, { r: "g" });
-    sprite(PINGU[ciclo > .55 && ciclo < .85 ? "agachado" : "quieto"], 11, 118, false, { r: "g" });
-    sprite(PINGU.celebra, 193, 122 - brinco(1), true);
-    // Abajo: los cuatro de la batalla
-    sprite(PINGU.lanza, 44, 236);
-    sprite(PINGU[ciclo > .6 ? "agachado" : "quieto"], 82, 240, false, { r: "g" });
-    sprite(PINGU.celebra, 122, 232 - brinco(0));
-    sprite(PINGU.lanza, 160, 236, true, { r: "g" });
+
+    // Arriba: bastones y dos pingüinos jugando sobre la nieve del marco
+    sprite(BASTON, 34, 20);
+    sprite(BASTON, 178, 20, true);
+    sprite(PINGU.lanza, 58, 20 - brinco(0));
+    sprite(PINGU.lanza, 146, 20 - brinco(2), true, { r: "g" });
+
+    // Lados: pinos decorados, bastones y pingüinos
+    sprite(PINO, 6, 24);
+    sprite(PINO, 195, 24);
+    sprite(PINGU[ciclo > .55 && ciclo < .85 ? "agachado" : "quieto"], 9, 76, false, { r: "g" });
+    sprite(PINGU.celebra, 195, 76 - brinco(1), true);
+    sprite(BASTON, 12, 112);
+    sprite(BASTON, 200, 112, true);
+    sprite(PINO, 6, 150);
+    sprite(PINO, 195, 150);
+
+    // Base: iglús, pinos, la fogata y la batalla
+    sprite(IGLU, 1, 214);
+    sprite(IGLU, 187, 214, true);
+    sprite(PINO, 37, 236);
+    sprite(PINO, 164, 236);
+    sprite(BASTON, 68, 248);
+    sprite(BASTON, 144, 248, true);
+    sprite(PINGU.quieto, 82, 232);
+    sprite(PINGU.quieto, 122, 232, true, { r: "g" });
+    fogata(103, 236, t);
+    sprite(PINGU[otro < .25 ? "quieto" : "lanza"], 40, 208);
+    sprite(PINGU[ciclo < .25 ? "quieto" : "lanza"], 164, 208, true, { r: "g" });
+    sprite(PINGU[ciclo > .6 ? "agachado" : "celebra"], 12, 240, false, { r: "g" });
+    sprite(PINGU[otro > .6 ? "agachado" : "celebra"], 192, 240, true);
+
     // Bolas en el aire (nunca cruzan el tablero del código)
-    [[[60, 240], [168, 248], 14, ciclo], [[162, 240], [52, 250], 10, otro],
-      [[24, 196], [20, 130], 10, ciclo], [[196, 196], [200, 132], 14, otro]].forEach(([de, a, alto, f]) => {
+    [[[58, 212], [168, 218], 8, ciclo], [[162, 212], [52, 220], 6, otro],
+      [[76, 20], [146, 26], 6, ciclo], [[144, 20], [66, 26], 10, otro]].forEach(([de, a, alto, f]) => {
       const [x, y] = vuelo(de, a, alto, f);
       const [x0, y0] = vuelo(de, a, alto, Math.max(0, f - .07));
       rect(x0, y0, 2, 2, "#cfe0f5");
@@ -154,7 +171,7 @@
       else [[-4, 0], [4, -1], [0, -4], [-3, 3], [3, 3]].forEach(([dx, dy]) => rect(a[0] + dx, a[1] + dy, 2, 2, "#ffffff"));
     });
     // Montoncitos de munición
-    [[70, 268], [146, 268]].forEach(([x, y]) => { bola(x, y); bola(x + 4, y); bola(x + 2, y - 3); });
+    [[32, 228], [184, 228]].forEach(([x, y]) => { bola(x, y); bola(x + 4, y); bola(x + 2, y - 3); });
   }
 
   function actualizar() {

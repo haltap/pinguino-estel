@@ -1,12 +1,14 @@
 # ¡Feliz Navidad!
 
+En línea: https://haltap.github.io/pinguino-estel/ · Tarjeta QR: https://haltap.github.io/pinguino-estel/qr/
+
 Una isla nevada en pixel y vector: se gira con el dedo, los pingüinos se pelean con bolas de nieve y al tocarlos saltan.
 Es un sitio estático, sin compilación ni instalación.
 
 ```
 index.html    la isla
 styles/       estilos
-scripts/      isla, pingüinos, montañas, nieve y giro
+scripts/      isla, pingüinos, chistes, montañas, nieve y giro
 assets/       icono y muñeco de nieve
 qr/           generador de la tarjeta con código QR
 ```

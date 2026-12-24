@@ -1,3 +1,3 @@
 // Dirección que abrirá el código QR.
-// Déjala vacía para usar automáticamente la dirección donde esté publicado el sitio.
-window.URL_DESTINO = "";
+// Si la dejas vacía, se usa la dirección donde esté publicado el sitio.
+window.URL_DESTINO = "https://haltap.github.io/pinguino-estel/";

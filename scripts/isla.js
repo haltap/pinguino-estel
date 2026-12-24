@@ -189,6 +189,8 @@
       <circle id="pelota" r="6" fill="#fff" stroke="#a9c4e2" opacity="0"/>
       <path id="destello" fill="#ffe9b8" opacity="0"/>
       <g id="proyectiles"></g>
+      <g id="charla" opacity="0" pointer-events="none"><path class="pico" d="M-6 -1 L0 8 L6 -1Z" fill="#fff8ec"/><rect y="-25" height="25" rx="10" fill="#fff8ec"/>
+        <text y="-8" text-anchor="middle" font-family="Caveat, cursive" font-size="17" font-weight="700" fill="#3d2a22"></text></g>
     </svg>`;
     for (const p of piezas) p.el = $(`#a-${p.id}`);
     $$("#paisaje .jugueton").forEach((g) => g.addEventListener("click", () => saltar(g)));
@@ -234,6 +236,7 @@
       p.el.setAttribute("transform", `translate(${x.toFixed(1)} ${(y - sube + (p.dy || 0) * Math.max(0, Math.cos(ang))).toFixed(1)}) scale(${s.toFixed(3)})${p.pista !== undefined ? ` rotate(${(Math.sin(ang) * 16).toFixed(1)})` : p.rot ? ` rotate(${p.rot.toFixed(1)})` : ""}`);
     }
     cruces();
+    seguirGlobo();
     // Orden de dibujo según la profundidad
     const nuevo = [...piezas].sort((a, b) => a.z - b.z);
     const clave = nuevo.map((p) => p.id).join();
@@ -248,6 +251,48 @@
   const BANDA = ["bola", "par1", "par2", "a3", "a5", "a2"];
   const aLaVista = () => BANDA.map((id) => piezas.find((p) => p.id === id)).filter((p) => p.z > .1);
   const luego = (ms, hacer) => setTimeout(hacer, ms);
+
+  // ---- Charlas entre amigos ----
+  let hablante = null, chiste = Math.floor(Math.random() * CHISTES.length), ocupados = false;
+  // El globo sigue a quien habla y nunca se sale de los lados
+  function seguirGlobo() {
+    if (!hablante) return;
+    const g = $("#charla"), medio = +g.dataset.medio;
+    const x = Math.min(398 - medio, Math.max(2 + medio, hablante.x)), y = hablante.y - 66 * hablante.s;
+    g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    g.querySelector(".pico").setAttribute("transform", `translate(${Math.max(12 - medio, Math.min(medio - 12, hablante.x - x)).toFixed(1)} 0)`);
+  }
+  function decir(pieza, frase) {
+    const g = $("#charla"), texto = g.querySelector("text");
+    texto.textContent = frase;
+    const medio = texto.getComputedTextLength() / 2 + 10;
+    g.querySelector("rect").setAttribute("x", -medio);
+    g.querySelector("rect").setAttribute("width", medio * 2);
+    g.dataset.medio = medio;
+    hablante = pieza;
+    g.setAttribute("opacity", 1);
+    seguirGlobo();
+    Coreografia.mover(pieza.el.querySelector(".gesto"), ["translate(0,0)", "translate(0,-7px)", "translate(0,0)"], 360);
+  }
+  function callar() {
+    hablante = null;
+    ocupados = false;
+    $("#charla").setAttribute("opacity", 0);
+  }
+  function charlar() {
+    const vistos = aLaVista();
+    if (ocupados || document.hidden || vistos.length < 2) return;
+    ocupados = true;
+    // conversan los dos que estén más cerca
+    let par, corta = Infinity;
+    vistos.forEach((u, i) => vistos.slice(i + 1).forEach((v) => {
+      const distancia = Math.hypot(u.x - v.x, u.y - v.y);
+      if (distancia < corta) { corta = distancia; par = [u, v]; }
+    }));
+    const lineas = CHISTES[chiste++ % CHISTES.length];
+    lineas.forEach((frase, i) => luego(i * 1800, () => decir(par[i % 2], frase)));
+    luego(lineas.length * 1800 + 300, callar);
+  }
 
   const nuevo = (etiqueta, atributos) => {
     const el = document.createElementNS("http://www.w3.org/2000/svg", etiqueta);
@@ -352,8 +397,9 @@
 
   // ---- Arranque ----
   montar();
-  // Cada pocos segundos pasa algo: casi siempre bolas de nieve
-  Coreografia.bucle(momentos.flatMap((momento) => [guerra, momento]), 3800);
-  setTimeout(guerra, 1200);
+  // Charlan casi todo el tiempo; aparte, cada pocos segundos hay bolas de nieve o una travesura
+  setTimeout(charlar, 900);
+  setInterval(charlar, 2500);
+  Coreografia.bucle(momentos.flatMap((momento) => [guerra, momento]), 4600);
   Giro($("#paisaje"), { alCambiar: proyectar, inclinacion: [-.21, .28], giroscopio: true });
 })();
