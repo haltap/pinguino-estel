@@ -1,0 +1,16 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { min-height: 100vh; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: center; padding: 20px; background: #0a1230; color: #f6ecd9; font: 15px/1.4 system-ui, sans-serif; }
+/* pixel art nítido: sin suavizado al ampliar */
+#tarjeta { width: min(440px, 92vw); height: auto; image-rendering: pixelated; box-shadow: 0 16px 40px #0008; }
+#controles { display: flex; flex-direction: column; gap: 10px; width: min(320px, 92vw); }
+input { font: inherit; padding: 10px; border: 2px solid #5a7bb5; background: #14224a; color: inherit; }
+button { font: inherit; padding: 10px 14px; margin-right: 8px; border: 2px solid #e8c474; background: #8e2436; color: inherit; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+#aviso { color: #ffd98c; min-height: 1.4em; }
+
+@media print {
+  @page { margin: 12mm; }
+  body { background: none; padding: 0; min-height: 0; }
+  #controles { display: none; }
+  #tarjeta { width: 150mm; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
